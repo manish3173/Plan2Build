@@ -1,0 +1,38 @@
+# Render blueprint for Plan2Build AI — backend + frontend on Render.
+#
+# 1. Push this repository to GitHub.
+# 2. Render → New → Blueprint → pick the repo.
+# 3. Render creates two services: plan2build-api (Docker) and
+#    plan2build-frontend (Node/Next.js).
+# 4. Set CORS_ORIGINS on the API to your frontend URL, e.g.
+#    https://plan2build-frontend.onrender.com
+#
+# Free tier caveats:
+# - API sleeps after ~15 min idle; first request takes 30–60 s.
+# - Filesystem is ephemeral: uploaded projects vanish on restart.
+services:
+  - type: web
+    name: plan2build-api
+    runtime: docker
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: .
+    plan: free
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: CORS_ORIGINS
+        sync: false
+      - key: CORS_ORIGIN_REGEX
+        value: ^https://[a-z0-9-]+\.onrender\.com$
+
+  - type: web
+    name: plan2build-frontend
+    runtime: node
+    rootDir: frontend
+    buildCommand: npm install && npm run build
+    startCommand: npm run start
+    plan: free
+    autoDeploy: true
+    envVars:
+      - key: NEXT_PUBLIC_API_URL
+        sync: false

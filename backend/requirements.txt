@@ -1,0 +1,19 @@
+# Plan2Build  backend dependencies (Python 3.12+)
+fastapi==0.165.0
+uvicorn==0.55.0
+python-multipart==0.0.34
+numpy==2.5.5
+opencv-python-headless==5.1.0.95
+shapely==2.2.0
+pymupdf==2.2
+pillow==13.0.0
+pytesseract==0.3.13
+
+# Optional: real IFC4 export. If it is not installed the API reports the
+# exporter as unavailable and the UI disables the IFC button instead of
+# producing an invalid file.
+ifcopenshell==0.9.0.post1
+
+# Tests and API client used by the test-suite
+pytest==9.2.0
+httpx==0.29.0

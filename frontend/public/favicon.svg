@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <!-- PB monogram with isometric building geometry - Plan2Build logo mark -->
+  <!-- Outer building outline -->
+  <path d="M6 6 L26 6 L26 26 L6 26 Z" fill="none" stroke="#a8d8b0" stroke-width="2.4" stroke-linejoin="round" />
+  
+  <!-- Interior walls -->
+  <line x1="16" y1="6" x2="16" y2="26" stroke="#a8d8b0" stroke-width="2.4" stroke-linecap="round" opacity="0.9" />
+  <line x1="6" y1="16" x2="26" y2="16" stroke="#a8d8b0" stroke-width="2.4" stroke-linecap="round" opacity="0.9" />
+  
+  <!-- 3D isometric lift lines -->
+  <path d="M26 6 L28 4 L28 14 L26 16" fill="none" stroke="#c9e4ce" stroke-width="1.8" stroke-linejoin="round" opacity="0.8" />
+  <path d="M26 26 L28 24 L28 14" fill="none" stroke="#c9e4ce" stroke-width="1.8" stroke-linejoin="round" opacity="0.8" />
+  
+  <!-- Window/door accent dot -->
+  <circle cx="22" cy="8" r="2.2" fill="#ffffff" />
+  
+  <!-- PB monogram -->
+  <text x="16" y="22" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="10" font-weight="800" fill="#a8d8b0" letter-spacing="0.3">PB</text>
+</svg>
