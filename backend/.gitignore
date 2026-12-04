@@ -1,0 +1,13 @@
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Runtime data (uploaded drawings, rendered pages, project documents)
+data/
+
+# macOS
+.DS_Store
