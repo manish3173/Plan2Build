@@ -44,8 +44,8 @@ def test_sample_pipeline(sample):
     stats = geometry["stats"]
     assert stats["walls"] == 9
     assert stats["rooms"] == 6
-    assert stats["doors"] == 11
-    assert stats["windows"] == 0
+    assert stats["doors"] == 6
+    assert stats["windows"] == 5
     assert stats["total_floor_area_m2"] == pytest.approx(88.0, abs=1.0)
     assert geometry["calibration"]["calibrated"] is True
     assert geometry["bounds"]["width_m"] == pytest.approx(11.0, abs=0.4)

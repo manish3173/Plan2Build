@@ -636,6 +636,86 @@ def _gap_fill_ratio(binary: np.ndarray, seg: dict[str, float], t0: float,
     return hits / total if total else 0.0
 
 
+def _has_door_swing(binary: np.ndarray, seg: dict[str, float], px_per_m: float,
+                    width_m: float) -> bool:
+    """Detect door swing arc near a gap endpoint.
+
+    Doors are drawn with a quarter-circle arc at the hinge side.
+    Returns True only if a clear arc pattern (multiple points forming a curve)
+    is found near either end of the gap.
+    """
+    dx = seg["x2"] - seg["x1"]
+    dy = seg["y2"] - seg["y1"]
+    length = math.hypot(dx, dy) or 1.0
+    ux, uy = dx / length, dy / length
+    nx, ny = -uy, ux
+
+    h, w = binary.shape
+    radius_px = width_m * px_per_m
+
+    for t in (0.0, length):
+        cx = seg["x1"] + ux * t
+        cy = seg["y1"] + uy * t
+        # Count arc points at multiple angles around the endpoint
+        arc_points = 0
+        for angle in range(0, 91, 10):
+            rad = math.radians(angle)
+            # Two arc points: one at full radius, one at half radius
+            for mult in (0.5, 1.0):
+                ax = cx + nx * radius_px * mult * math.cos(rad)
+                ay = cy + ny * radius_px * mult * math.sin(rad)
+                if 0 <= int(ay) < h and 0 <= int(ax) < w:
+                    if binary[int(ay), int(ax)] > 0:
+                        arc_points += 1
+        # Require multiple arc points to confirm a real swing arc
+        if arc_points >= 6:
+            return True
+    return False
+
+
+def _has_window_glazing(binary: np.ndarray, seg: dict[str, float],
+                        t0: float, t1: float, thickness: float) -> bool:
+    """Detect window glazing lines inside a gap.
+
+    Windows have thin lines drawn parallel to the wall, offset on both sides
+    of the gap centerline. These represent the window frame/sill in architectural
+    drawings. If strokes parallel to the wall are found within the gap band,
+    it's a window.
+    """
+    dx = seg["x2"] - seg["x1"]
+    dy = seg["y2"] - seg["y1"]
+    length = math.hypot(dx, dy) or 1.0
+    ux, uy = dx / length, dy / length
+    nx, ny = -uy, ux
+
+    h, w = binary.shape
+    half = max(2.0, thickness * 0.6)
+
+    # Sample along the gap, looking for ink offset from centerline (glazing lines)
+    steps = max(8, int((t1 - t0) * length / 3))
+    glazing_hits = 0
+    total = 0
+
+    for i in range(steps):
+        t = t0 + (t1 - t0) * (i + 0.5) / steps
+        cx = seg["x1"] + dx * t
+        cy = seg["y1"] + dy * t
+
+        # Check both sides of centerline for glazing lines
+        for sign in (-1.0, 1.0):
+            off = thickness * 0.28 * sign  # ~28% of wall thickness out from center (~1/4)
+            xi = int(round(cx + nx * off))
+            yi = int(round(cy + ny * off))
+            if 0 <= yi < h and 0 <= xi < w:
+                total += 1
+                if binary[yi, xi] > 0:
+                    glazing_hits += 1
+
+    if total == 0:
+        return False
+    return (glazing_hits / total) >= 0.15
+
+
 def find_openings(mask: np.ndarray, binary: np.ndarray, seg: dict[str, float],
                   thickness: float, px_per_m: float) -> list[dict[str, Any]]:
     length_px = seg["len"]
@@ -665,12 +745,27 @@ def find_openings(mask: np.ndarray, binary: np.ndarray, seg: dict[str, float],
         if width_m < 0.6 or width_m > 3.6:
             continue
         fill = _gap_fill_ratio(binary, seg, t0, t1, thickness)
-        # Default gaps to doors. Only classify as window when very clear glazing
-        # ink (fill ratio >= 0.60) is detected inside the gap.
-        if fill >= 0.60:
-            kind, confidence = "window", min(0.9, 0.55 + fill)
+
+        # Separate detection for doors vs windows
+        has_swing = _has_door_swing(binary, seg, px_per_m, width_m)
+        has_glazing = _has_window_glazing(binary, seg, t0, t1, thickness)
+
+        # Window: clear glazing lines parallel to wall inside the gap
+        if has_glazing and not has_swing:
+            kind, confidence = "window", min(0.95, 0.70 + fill * 0.1)
+        # Door: swing arc at hinge end
+        elif has_swing and not has_glazing:
+            kind, confidence = "door", min(0.95, 0.70 + fill * 0.1)
+        # Both detected: prefer window if glazing is strong, door otherwise
+        elif has_glazing and has_swing:
+            if fill >= 0.25:
+                kind, confidence = "window", min(0.9, 0.60 + fill * 0.1)
+            else:
+                kind, confidence = "door", min(0.9, 0.60 + fill * 0.1)
+        # Neither: default to door
         else:
             kind, confidence = "door", 0.62
+
         openings.append({
             "type": kind,
             "offset_m": round(t0 * length_px / px_per_m, 3),
