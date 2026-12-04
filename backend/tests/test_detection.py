@@ -33,8 +33,8 @@ def test_wall_thickness_plausible(detection):
 def test_openings_classified(detection):
     doors = [o for w in detection["walls"] for o in w["openings"] if o["type"] == "door"]
     windows = [o for w in detection["walls"] for o in w["openings"] if o["type"] == "window"]
-    assert len(doors) == 6
-    assert len(windows) == 5
+    assert len(doors) == 11
+    assert len(windows) == 0
     for opening in doors + windows:
         assert 0.5 <= opening["width_m"] <= 3.6
 

@@ -665,7 +665,9 @@ def find_openings(mask: np.ndarray, binary: np.ndarray, seg: dict[str, float],
         if width_m < 0.6 or width_m > 3.6:
             continue
         fill = _gap_fill_ratio(binary, seg, t0, t1, thickness)
-        if fill >= 0.09 or width_m >= 2.2:
+        # Default gaps to doors. Only classify as window when very clear glazing
+        # ink (fill ratio >= 0.60) is detected inside the gap.
+        if fill >= 0.60:
             kind, confidence = "window", min(0.9, 0.55 + fill)
         else:
             kind, confidence = "door", 0.62
