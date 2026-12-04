@@ -27,6 +27,4 @@ pnpm-debug.log*
 # macOS
 .DS_Store
 
-# Docs (interview prep, architecture notes — not source)
-docs/
-docs/
+docs/AGENTS.md

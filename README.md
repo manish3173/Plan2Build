@@ -40,7 +40,7 @@ source .venv/bin/activate
 pytest backend/tests -q
 
 cd frontend
-npm test
+npm run build
 ```
 
 
@@ -55,6 +55,15 @@ samples/          Sample floor plan + ground truth fixture
 scripts/          Sample generator and debug scripts
 render.yaml       Render blueprint (backend + frontend)
 ```
+
+## Documentation
+
+- [Architecture and data flow](docs/ARCHITECTURE.md)
+- [Detection pipeline and limitations](docs/DETECTION_SYSTEM.md)
+- [Source tree guide](docs/FILE_STRUCTURE.md)
+- [Interview preparation](docs/INTERVIEW_PREP.md)
+- [Deployment guide](docs/DEPLOY.md)
+- [Demo recording guide](docs/DEMO.md)
 
 ## License
 

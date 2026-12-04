@@ -1,0 +1,78 @@
+{
+  "name": "Sample Apartment",
+  "image": "sample_apartment.png",
+  "px_per_m": 100,
+  "image_size": [
+    1280,
+    980
+  ],
+  "origin_px": [
+    90,
+    90
+  ],
+  "rooms": [
+    {
+      "name": "Living Room",
+      "rect_m": [
+        0,
+        0,
+        6.6,
+        5.2
+      ],
+      "area_m2": 34.32
+    },
+    {
+      "name": "Kitchen",
+      "rect_m": [
+        6.6,
+        0,
+        11,
+        3.0
+      ],
+      "area_m2": 13.2
+    },
+    {
+      "name": "Bedroom 1",
+      "rect_m": [
+        6.6,
+        3.0,
+        11,
+        5.6
+      ],
+      "area_m2": 11.44
+    },
+    {
+      "name": "Bedroom 2",
+      "rect_m": [
+        6.6,
+        5.6,
+        11,
+        8.0
+      ],
+      "area_m2": 10.56
+    },
+    {
+      "name": "Bathroom",
+      "rect_m": [
+        0,
+        5.2,
+        3.2,
+        8.0
+      ],
+      "area_m2": 8.96
+    },
+    {
+      "name": "Hall",
+      "rect_m": [
+        3.2,
+        5.2,
+        6.6,
+        8.0
+      ],
+      "area_m2": 9.52
+    }
+  ],
+  "doors": 6,
+  "windows": 5,
+  "notes": "Generated at exactly 100 px per metre; areas measured to wall centre-lines."
+}

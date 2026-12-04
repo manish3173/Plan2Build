@@ -302,26 +302,33 @@ def create_wall(project_id: str, body: WallCreate) -> dict:
     # Re-run room detection on the updated wall graph.
     width = int(project["source"].get("width") or 0)
     height = int(project["source"].get("height") or 0)
+    walls_m = [
+        {
+            "x1": (float(w.get("x1", 0)) - width / 2) / ppm,
+            "z1": (float(w.get("y1", 0)) - height / 2) / ppm,
+            "x2": (float(w.get("x2", 0)) - width / 2) / ppm,
+            "z2": (float(w.get("y2", 0)) - height / 2) / ppm,
+            "thickness": min(
+                MAX_WALL_THICKNESS_M,
+                max(MIN_WALL_THICKNESS_M, float(w.get("thickness_px", 0)) / ppm),
+            ),
+        }
+        for w in walls
+        if w.get("id") not in set()
+    ]
+
+    # Close small gaps at wall junctions so rooms form closed loops
+    walls_m = room_detector.close_corner_gaps(walls_m, max_extend_m=0.35)
     rooms = room_detector.rooms_from_centrelines(
-        [
-            {
-                "x1": (float(w.get("x1", 0)) - width / 2) / ppm,
-                "z1": (float(w.get("y1", 0)) - height / 2) / ppm,
-                "x2": (float(w.get("x2", 0)) - width / 2) / ppm,
-                "z2": (float(w.get("y2", 0)) - height / 2) / ppm,
-                "thickness": min(
-                    MAX_WALL_THICKNESS_M,
-                    max(MIN_WALL_THICKNESS_M, float(w.get("thickness_px", 0)) / ppm),
-                ),
-            }
-            for w in walls
-            if w.get("id") not in set()
-        ],
-        ppm,
-        width,
-        height,
+        walls_m, ppm, width, height,
         float(project["settings"].get("min_room_area_m2", 1.5)),
     )
+    if not rooms:
+        walls_m = room_detector.close_corner_gaps(walls_m, max_extend_m=2.0)
+        rooms = room_detector.rooms_from_centrelines(
+            walls_m, ppm, width, height,
+            float(project["settings"].get("min_room_area_m2", 1.5)),
+        )
     for i, room in enumerate(rooms, start=1):
         room["id"] = room.get("id") or f"R{i}"
         room.setdefault("name", f"Room {i}")
@@ -436,26 +443,33 @@ def erase_walls(project_id: str, body: EraseRequest) -> dict:
     width = int(project["source"].get("width") or 0)
     height = int(project["source"].get("height") or 0)
 
+    walls_m = [
+        {
+            "x1": (float(w.get("x1", 0)) - width / 2) / ppm,
+            "z1": (float(w.get("y1", 0)) - height / 2) / ppm,
+            "x2": (float(w.get("x2", 0)) - width / 2) / ppm,
+            "z2": (float(w.get("y2", 0)) - height / 2) / ppm,
+            "thickness": min(
+                MAX_WALL_THICKNESS_M,
+                max(MIN_WALL_THICKNESS_M, float(w.get("thickness_px", 0)) / ppm),
+            ),
+        }
+        for w in project["walls"]
+        if w.get("id") not in target_ids
+    ]
+
+    # Close small gaps at wall junctions so rooms form closed loops
+    walls_m = room_detector.close_corner_gaps(walls_m, max_extend_m=0.35)
     rooms = room_detector.rooms_from_centrelines(
-        [
-            {
-                "x1": (float(w.get("x1", 0)) - width / 2) / ppm,
-                "z1": (float(w.get("y1", 0)) - height / 2) / ppm,
-                "x2": (float(w.get("x2", 0)) - width / 2) / ppm,
-                "z2": (float(w.get("y2", 0)) - height / 2) / ppm,
-                "thickness": min(
-                    MAX_WALL_THICKNESS_M,
-                    max(MIN_WALL_THICKNESS_M, float(w.get("thickness_px", 0)) / ppm),
-                ),
-            }
-            for w in project["walls"]
-            if w.get("id") not in target_ids
-        ],
-        ppm,
-        width,
-        height,
+        walls_m, ppm, width, height,
         float(project["settings"].get("min_room_area_m2", 1.5)),
     )
+    if not rooms:
+        walls_m = room_detector.close_corner_gaps(walls_m, max_extend_m=2.0)
+        rooms = room_detector.rooms_from_centrelines(
+            walls_m, ppm, width, height,
+            float(project["settings"].get("min_room_area_m2", 1.5)),
+        )
     for i, room in enumerate(rooms, start=1):
         room["id"] = f"R{i}"
         room.setdefault("name", f"Room {i}")
